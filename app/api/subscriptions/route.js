@@ -1,12 +1,13 @@
 import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
+import { refreshAccessToken } from "@/lib/auth";
 import {
   getSubscriptions,
   getChannelStatistics,
 } from "@/lib/youtube";
 
 export async function GET(request) {
-  const token = await getToken({
+  let token = await getToken({
     req: request,
     secret: process.env.NEXTAUTH_SECRET,
   });
@@ -19,9 +20,13 @@ export async function GET(request) {
   }
 
   if (
-    token.expiresAt &&
-    Date.now() >= token.expiresAt * 1000
+    !token.expiresAt ||
+    Date.now() >= (token.expiresAt - 60) * 1000
   ) {
+    token = await refreshAccessToken(token);
+  }
+
+  if (token.error) {
     return NextResponse.json(
       { error: "Session expired. Please sign in again." },
       { status: 401 }
