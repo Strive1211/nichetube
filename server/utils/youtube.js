@@ -17,9 +17,9 @@ export async function fetchYouTube(endpoint, params, accessToken) {
   const data = await response.json();
 
   if (!response.ok) {
-    throw new Error(
-      data.error?.message || "YouTube API request failed."
-    );
+    const error = new Error("YouTube API request failed.");
+    error.status = response.status;
+    throw error;
   }
 
   return data;
@@ -83,11 +83,11 @@ export async function getChannelStatistics(
         channelId: item.id,
         title: item.snippet.title,
         thumbnail: item.snippet.thumbnails?.medium?.url,
-        subscriberCount: item.statistics.hiddenSubscriberCount
+        subscriberCount: item.statistics.hiddenSubscriberCount || item.statistics.subscriberCount == null
           ? null
-          : Number(item.statistics.subscriberCount ?? 0),
-        viewCount: Number(item.statistics.viewCount ?? 0),
-        videoCount: Number(item.statistics.videoCount ?? 0),
+          : Number(item.statistics.subscriberCount),
+        viewCount: item.statistics.viewCount == null ? null : Number(item.statistics.viewCount),
+        videoCount: item.statistics.videoCount == null ? null : Number(item.statistics.videoCount),
         hiddenSubscriberCount:
           item.statistics.hiddenSubscriberCount ?? false,
         createdAt: item.snippet.publishedAt,

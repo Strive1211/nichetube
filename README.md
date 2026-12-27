@@ -2,33 +2,15 @@
 
 ### How peak is your feed?
 
-Ever wondered how niche your YouTube subscriptions are?
-Are you following the same creators as everyone else,
-or have you discovered some genuinely underrated channels?
+Ever wondered how niche your YouTube subscriptions are? Are you following the same creators as everyone else, or have you discovered some underrated channels?
 
-NicheTube is a little project I built to explore that idea
-through a pixel-art mountain-climbing experience.
-
-Connect your YouTube account, start your climb and see
-how high you can go. The more niche your subscriptions,
-the closer you get to the summit.
+NicheTube turns that idea into a pixel-art mountain-climbing experience. Connect your YouTube account, start your climb, and see how high you can go.
 
 **The deeper your niche, the higher your peak.**
 
 ## How it works
 
-NicheTube retrieves your YouTube subscriptions and their
-channel statistics. Each channel is assigned an experimental
-nicheness score based on its subscriber count, using a
-logarithmic scale.
-
-Your overall score determines how high your climber
-travels up a 10,000-metre mountain.
-
-The dashboard also shows your subscription breakdown,
-recently subscribed channels and your climbing rank.
-
-## Climbing ranks
+NicheTube retrieves your subscriptions and channel statistics via the YouTube Data API. A channel's experimental score is calculated from its subscriber count on a logarithmic scale. Every tenfold increase in subscribers reduces the score by 20 points between 0 and 100. Channels with unavailable counts are excluded. The mean of eligible scores determines the climber's altitude on a virtual 10,000-metre mountain.
 
 | Score | Rank |
 | --- | --- |
@@ -41,40 +23,29 @@ recently subscribed channels and your climbing rank.
 
 ## What I built
 
-- Google sign-in with OAuth 2.0 and NextAuth.js
-- YouTube API integration with pagination and batch requests
-- A logarithmic scoring algorithm
-- An animated pixel-art mountain and climber using SVG
-- Sound effects generated using the Web Audio API
-- A responsive dashboard with animated statistics
-- Three demo profiles for exploring different climbing outcomes
-- Protected routes, token refresh and API error handling
+- A Vue 3 frontend with Vue single-file components and the Composition API.
+- Nuxt/Nitro server routes for Google OAuth 2.0, protected sessions, token refresh and YouTube data retrieval.
+- Paginated subscription requests and batched channel statistics.
+- Logarithmic scoring, a popularity breakdown and the six most recent subscriptions.
+- Animated SVG pixel-art and Web Audio sound effects.
+- Three selectable demo profiles, with climb and replay controls.
 
 ## Built with
 
-- JavaScript
-- React and Next.js
-- Node.js
-- Tailwind CSS
-- NextAuth.js
-- YouTube Data API v3
-- SVG and Web Audio API
+JavaScript, Vue.js (Vue 3), Nuxt, Node.js, Tailwind CSS, Google OAuth 2.0, YouTube Data API v3, SVG and Web Audio API.
 
 ## Running locally
 
-Clone the repository and install the dependencies:
+Use Node.js 22.12 or later.
 
 ```bash
-git clone https://github.com/Strive1211/nichetube.git
-cd nichetube
-npm install
+npm ci
+npm run dev
 ```
 
-To connect a YouTube account, you'll need Google OAuth
-credentials and the YouTube Data API enabled in Google
-Cloud Console.
+Visit http://localhost:3000. The demo works without Google credentials.
 
-Create a `.env.local` file:
+To connect a real account, copy `.env.example` to `.env.local` and supply your own credentials. If migrating the original Next.js project, your existing file works unchanged.
 
 ```env
 GOOGLE_CLIENT_ID=your_client_id
@@ -83,35 +54,26 @@ NEXTAUTH_SECRET=your_secret
 NEXTAUTH_URL=http://localhost:3000
 ```
 
-Add the following authorized redirect URI to your
-Google OAuth client:
+The old NEXTAUTH_* variable names remain only for compatibility; this version does not depend on NextAuth. Keep the secret at least 32 characters long. Generate one using `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`.
 
-```
+Enable YouTube Data API v3 in Google Cloud, add your account as an OAuth test user if necessary, and configure the existing authorized redirect URI:
+
+```text
 http://localhost:3000/api/auth/callback/google
 ```
 
-Start the application:
+For the original typography, place your lawfully obtained Mirano font at `public/fonts/Mirano.ttf`. If the font is absent, the site uses a fallback font. The font is excluded from Git pending redistribution rights.
+
+## Tests and production
 
 ```bash
-npm run dev
+npm test
+npm run build
+npm run start
 ```
-
-Visit http://localhost:3000.
-
-You can also explore the demo mode without connecting
-a YouTube account.
-
-## Demo
-
-Video demonstration coming soon!
 
 ## A little note
 
-NicheTube is a personal project, not an official YouTube
-product. The score is experimental and isn't a measure
-of how good or bad your taste in content is.
-
-The project is currently a local prototype, and live
-scoring is subject to YouTube's API developer policies.
+NicheTube is a personal local prototype, not an official YouTube product. The experimental score is a measure of the sizes of subscribed channels, not content quality or what you actually watch. Live derived scoring is subject to the applicable YouTube API developer policies. Confirm any required permission before publishing or making this feature available to others.
 
 Built by Prakhar Saxena.
